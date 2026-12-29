@@ -13,16 +13,12 @@ export const optin: Command = {
   },
 };
 
-export function optInMessage({ stt, llm, mode }: Config): string {
-  const sharing = [
-    stt && `the audio goes to ${STT_NAMES[stt.provider]} to be transcribed`,
-    stt && llm && mode === "video" && "the transcript goes to Anthropic's Claude to pick the moment and title",
-  ].filter(Boolean);
+export function optInMessage({ stt }: Config): string {
   return [
     "✅ You're in. While I'm in a voice channel I keep your last 60 seconds in memory, and nothing else.",
-    sharing.length > 0
-      ? `When someone makes a clip, ${sharing.join(", and ")}.`
-      : "When someone makes a clip, the audio is processed on the bot's own server.",
+    stt
+      ? `When someone makes a clip, the audio goes to ${STT_NAMES[stt.provider]} to be transcribed. It isn't sent anywhere else.`
+      : "When someone makes a clip, the audio is processed on the bot's own server and isn't sent to any other service.",
     "Clip audio is saved for 24 hours so Remix works. Anyone heard in a clip can delete it.",
     "Use **/optout** at any time to stop and erase your buffer.",
   ].join("\n");

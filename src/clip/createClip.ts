@@ -6,9 +6,9 @@ import type { Store } from "../store/db.js";
 import { STYLE_IDS, UserError, type Clip, type ClipData, type ClipRequest, type SpokenWord, type StyleId } from "../types.js";
 import type { Burst } from "../voice/ringBuffer.js";
 import type { VoiceCapture } from "../voice/capture.js";
-import { align, AUDIBLE, envelope, FPS, mix, slice } from "./audio.js";
+import { align, AUDIBLE, envelope, mix, slice } from "./audio.js";
 import { captionLines, lineText } from "./captions.js";
-import { DEFAULT_TITLE, pickMoment, type MomentPicker } from "./pickMoment.js";
+import { DEFAULT_TITLE, pickMoment } from "./pickMoment.js";
 import type { RenderQueue } from "./queue.js";
 import { dropSilentWords, type Transcriber } from "./transcribe.js";
 
@@ -35,8 +35,8 @@ export type ClipDeps = {
   store: Store;
   files: ClipFiles;
   queue: RenderQueue;
+  /** Without one, clips have no captions. */
   transcriber?: Transcriber;
-  picker?: MomentPicker;
   capture: (guildId: string) => VoiceCapture | undefined;
   /** The requester's current voice channel must be the bot's. */
   isInBotChannel: (guildId: string, userId: string) => boolean;
@@ -115,15 +115,14 @@ export class ClipService {
     ]);
 
     const duration = windowMs / 1000;
-    const lastFrame = Math.max(...tracks.map((t) => t.envelope.findLastIndex((level) => level > AUDIBLE)));
     const moment =
       mode === "audio"
         ? { start: 0, end: duration, title: DEFAULT_TITLE, style: "dramatic-zoom" as const }
-        : await pickMoment(this.deps.picker, {
+        : pickMoment({
+            tracks,
             words,
             names: new Map([...profiles].map(([id, p]) => [id, p.name])),
             duration,
-            lastSound: (lastFrame + 1) / FPS,
             exact: req.seconds !== undefined,
           });
     const style = req.style ?? moment.style;

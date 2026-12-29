@@ -1,7 +1,6 @@
 import { Client, Events, GatewayIntentBits, GuildPremiumTier, type Guild } from "discord.js";
 import { mkdirSync } from "node:fs";
 import { ClipService, type Profile } from "./clip/createClip.js";
-import { createMomentPicker } from "./clip/pickMoment.js";
 import { RenderQueue } from "./clip/queue.js";
 import { createTranscriber } from "./clip/transcribe.js";
 import { publishToChannel } from "./commands/clip.js";
@@ -31,7 +30,6 @@ const clips = new ClipService({
   files,
   queue: new RenderQueue(),
   transcriber: config.stt && createTranscriber(config.stt),
-  picker: config.llm && createMomentPicker(config.llm),
   capture: (guildId) => voice.capture(guildId),
   isInBotChannel: (guildId, userId) => {
     const channelId = client.guilds.cache.get(guildId)?.voiceStates.cache.get(userId)?.channelId;
@@ -50,8 +48,8 @@ client.once(Events.ClientReady, async (ready) => {
     const guild = await ready.guilds.fetch(config.guildId);
     await guild.commands.set(commandData);
     console.log(`Ready as ${ready.user.tag} in "${guild.name}" (${config.mode} mode)`);
-    if (config.mode === "video" && !config.llm) {
-      console.warn("ANTHROPIC_API_KEY is not set: clips use the last 10 seconds and a default title.");
+    if (config.mode === "video" && !config.stt) {
+      console.log("No speech-to-text key is set, so clips have no captions.");
     }
   } catch (error) {
     console.error(`Couldn't set up server ${config.guildId}. Is the bot invited there and GUILD_ID right?`, error);

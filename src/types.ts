@@ -8,7 +8,7 @@ export type ClipRequest = {
   source: "command" | "button" | "soundboard" | "voice";
   /** Set = exact length. Unset = last 30 seconds, then auto-pick. */
   seconds?: number;
-  /** Unset = the LLM chooses. */
+  /** Unset = chosen at random. */
   style?: StyleId;
   onlyUserId?: string;
 };

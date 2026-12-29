@@ -57,7 +57,6 @@ describe("ClipService", () => {
           ];
         },
       },
-      picker: async () => ({ start: 19, end: 26, title: "Greeting", style: "breaking-news" }),
       capture: () => capture,
       isInBotChannel: (_guild, user) => user !== "outsider",
       profile: async (_guild, id) => ({ name: id, avatar: Buffer.from("png") }),
@@ -93,12 +92,13 @@ describe("ClipService", () => {
 
   it("makes a clip, saves it and moves word times to the clip's own start", async () => {
     const clip = await service().createClip(req);
-    expect(clip).toMatchObject({ title: "Greeting", style: "breaking-news", speakerIds: ["alice", "bob"], messageId: "m1" });
+    expect(clip).toMatchObject({ title: "“Hello there”", speakerIds: ["alice", "bob"], messageId: "m1" });
     expect(store.getClip(clip.id)).toMatchObject({ messageId: "m1", requesterId: "alice" });
     const saved = await files.load(clip.id);
-    expect(saved!.data.duration).toBe(7);
-    expect(saved!.mix.length).toBe(7 * 48_000);
-    expect(saved!.data.words[0]).toMatchObject({ text: "Hello", start: 3.5, speakerId: "alice" });
+    // They talk from 20 to 26 s, and the clip keeps 0.2 s before and 0.4 s after.
+    expect(saved!.data.duration).toBeCloseTo(6.6);
+    expect(saved!.mix.length / 48_000).toBeCloseTo(6.6);
+    expect(saved!.data.words[0]).toMatchObject({ text: "Hello", start: expect.closeTo(2.7), speakerId: "alice" });
     expect(existsSync(posts[0]!.file)).toBe(false); // only audio and transcript are kept
   });
 
@@ -123,14 +123,19 @@ describe("ClipService", () => {
 
   it("honours seconds, style and user", async () => {
     const clip = await service().createClip({ ...req, seconds: 15, style: "nature-documentary", onlyUserId: "bob" });
-    expect(clip).toMatchObject({ style: "nature-documentary", speakerIds: ["bob"], title: "Greeting" });
+    expect(clip).toMatchObject({ style: "nature-documentary", speakerIds: ["bob"], title: "“Hello there”" });
     expect((await files.load(clip.id))!.data.duration).toBe(15);
   });
 
   it("still posts when transcription fails", async () => {
     const transcriber = { transcribe: () => Promise.reject(new Error("down")) };
     await service({ transcriber }).createClip(req);
-    expect(posts[0]).toMatchObject({ title: "Clip That", style: "dramatic-zoom", text: expect.stringMatching(/no captions/) });
+    expect(posts[0]).toMatchObject({ title: expect.stringContaining("alice"), text: expect.stringMatching(/no captions/) });
+  });
+
+  it("makes videos without a transcriber, and doesn't call that a failure", async () => {
+    await service({ transcriber: undefined }).createClip(req);
+    expect(posts[0]).toMatchObject({ kind: "video", title: expect.stringContaining("alice"), text: undefined });
   });
 
   it("posts the whole mix with a transcript in audio mode", async () => {

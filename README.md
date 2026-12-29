@@ -1,6 +1,6 @@
 # Clip That
 
-A private Discord bot for one friends' server. Run `/clip` or tap **Clip it**, and the last 30 seconds of voice chat become a captioned meme video.
+A private Discord bot for one friends' server. Run `/clip` or tap **Clip it**, and the last 30 seconds of voice chat become a meme video, with captions if you turn on transcription.
 
 Only people who use `/optin` are ever buffered. Audio stays in memory until someone makes a clip.
 
@@ -41,9 +41,17 @@ Slash commands are registered each time the bot starts.
 
 `.env.example` starts in `CLIP_MODE=audio`, which needs no other keys: `/clip` posts the raw mix so you can judge voice capture by itself. When that works:
 
-1. Add a speech-to-text key. Audio clips now include a transcript.
-2. Compare providers on the last 24 hours of clips: `npm run compare-stt data/clips/*/mix.wav`
-3. Set `CLIP_MODE=video` and add `ANTHROPIC_API_KEY`, which picks the moment, title and style. Without it, clips use the last 10 seconds of speech and a default title.
+1. Set `CLIP_MODE=video`. This needs no other keys, and nothing leaves your server.
+2. For captions, add a speech-to-text key (Deepgram, Groq or OpenAI). Clip audio is then sent to that provider.
+3. To choose a provider, compare them on the last 24 hours of clips: `npm run compare-stt data/clips/*/mix.wav`
+
+## How it picks
+
+There is no language model. `src/clip/pickMoment.ts` uses simple rules:
+
+- **Moment:** the liveliest 5-10 seconds. People talking over each other scores higher, recent moments get a small boost, and it starts and ends in pauses where it can.
+- **Title:** the loudest sentence as a quote, favouring exclamations, or the names of who's talking if there is no transcript.
+- **Style:** random, unless you pass `style:`.
 
 ## Commands
 
@@ -51,7 +59,7 @@ Slash commands are registered each time the bot starts.
 | --- | --- |
 | `/join`, `/leave` | Bot enters or leaves your voice channel. It also leaves 30 seconds after everyone has gone |
 | `/optin`, `/optout` | Turns buffering of your voice on or off. `/optout` erases your buffer at once |
-| `/clip` | Takes the last 30 seconds and picks the funniest 5-10 |
+| `/clip` | Takes the last 30 seconds and picks the liveliest 5-10 |
 | `/clip seconds:15` | Uses exactly the last 15 seconds (5-60) |
 | `/clip style:` / `user:` | Forces a style, or uses one person's audio |
 | **Clip it** | Same as plain `/clip` |

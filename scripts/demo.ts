@@ -4,6 +4,7 @@
  *
  *   npm run demo                 all three styles
  *   npm run demo breaking-news   just one
+ *   npm run demo no-captions     as it looks without a speech-to-text key
  */
 import opus from "@discordjs/opus";
 import { execFileSync } from "node:child_process";
@@ -12,13 +13,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { envelope, FPS, readWav, SAMPLE_RATE } from "../src/clip/audio.js";
 import { ClipService } from "../src/clip/createClip.js";
-import { createMomentPicker } from "../src/clip/pickMoment.js";
 import { RenderQueue } from "../src/clip/queue.js";
 import { encodeMp3 } from "../src/render/ffmpeg.js";
 import { renderClip } from "../src/render/render.js";
 import { ClipFiles } from "../src/store/clipFiles.js";
 import { Store } from "../src/store/db.js";
-import { STYLE_IDS, type StyleId, type Word } from "../src/types.js";
+import { STYLE_IDS, type Word } from "../src/types.js";
 import type { VoiceCapture } from "../src/voice/capture.js";
 import { SpeakerBuffer } from "../src/voice/ringBuffer.js";
 
@@ -33,7 +33,9 @@ const LINES = [
   { who: "Sam", voice: "Karen", at: 23, text: "Anyway, is anyone free on Saturday?" },
 ];
 
-const only = process.argv[2] as StyleId | undefined;
+const args = process.argv.slice(2);
+const only = STYLE_IDS.find((id) => args.includes(id));
+const suffix = args.includes("no-captions") ? "-no-captions" : "";
 const work = mkdtempSync(join(tmpdir(), "clip-that-demo-"));
 const buffers = new Map<string, SpeakerBuffer>();
 const spoken = new Map<string, Word[]>();
@@ -73,15 +75,13 @@ const store = new Store(work);
 for (const who of buffers.keys()) store.optIn("demo", who);
 const people = [...buffers.keys()];
 let nextSpeaker = 0;
-const apiKey = process.env.ANTHROPIC_API_KEY;
 
 const service = new ClipService({
   mode: "video",
   store,
   files: new ClipFiles(work),
   queue: new RenderQueue(),
-  transcriber: { transcribe: async () => spoken.get(people[nextSpeaker++ % people.length]!)! },
-  picker: apiKey ? createMomentPicker({ apiKey, model: process.env.LLM_MODEL || "claude-haiku-5-5" }) : undefined,
+  transcriber: suffix ? undefined : { transcribe: async () => spoken.get(people[nextSpeaker++ % people.length]!)! },
   capture: () =>
     ({
       now: () => now,
@@ -94,7 +94,7 @@ const service = new ClipService({
   maxUploadBytes: () => 10 * 1024 * 1024,
   publishToChannel: () => async (post) => {
     mkdirSync("demo", { recursive: true });
-    copyFileSync(post.file, join("demo", `${post.style}.mp4`));
+    copyFileSync(post.file, join("demo", `${post.style}${suffix}.mp4`));
     return { channelId: "demo", messageId: "demo" };
   },
 });
@@ -113,7 +113,7 @@ if (!only) {
   for (const _ of STYLE_IDS.slice(1)) {
     const t = performance.now();
     await service.remix(clip.id, async (post) => {
-      copyFileSync(post.file, join("demo", `${post.style}.mp4`));
+      copyFileSync(post.file, join("demo", `${post.style}${suffix}.mp4`));
       console.log(`remixed to ${post.style} in ${((performance.now() - t) / 1000).toFixed(1)}s`);
       return { channelId: "demo", messageId: "demo" };
     });
