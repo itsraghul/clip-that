@@ -104,8 +104,13 @@ h1{font-size:clamp(52px,7.4vw,104px);line-height:1}
 .facts h3{font-size:clamp(36px,4.6vw,58px);color:var(--yellow);margin-bottom:8px}
 .more{margin-top:40px}
 
-.end{color:var(--white);background:repeating-conic-gradient(from 0deg at 50% 100%,var(--red) 0 11.25deg,var(--ray) 11.25deg 22.5deg);text-align:center}
-.end p{margin:16px auto 28px;font-size:19px}
+.end{color:var(--white);scroll-margin-top:0;background:repeating-conic-gradient(from 0deg at 50% 100%,var(--red) 0 11.25deg,var(--ray) 11.25deg 22.5deg)}
+.end .in>p{margin-top:16px;font-size:19px}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:36px}
+.ways>div{background:var(--white);color:var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:clamp(20px,2.6vw,32px)}
+.ways h3{font-size:28px}.ways p{margin-top:8px}
+.ways pre{margin:14px 0;padding:14px 16px;background:var(--ink);color:var(--white);border-radius:12px;overflow-x:auto;font:500 14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.ways ul{margin:14px 0 24px;padding:0;list-style:none;display:grid;gap:12px}
 .end .add{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;font-weight:700;font-size:19px;text-decoration:none;border:0}
 footer{background:var(--ink);color:var(--white);padding:22px max(5vw,18px);font-size:15px}
 footer a{font-weight:700}
@@ -119,13 +124,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 }
 @media(max-width:600px){
   nav a:not(.logo):not(.add){font-size:16px}
-  nav{gap:0 22px}
+  nav{gap:0 16px}
   nav .logo{flex:1 0 50%}
   nav a:not(.logo,.add){order:1}
   .talk{min-height:380px;gap:20px}
   .talk li{padding:10px 18px 12px;box-shadow:5px 5px 0 var(--ink)}
   .voices{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cmd dl,.facts{grid-template-columns:minmax(0,1fr)}
+  .cmd dl,.facts,.ways{grid-template-columns:minmax(0,1fr)}
   .chat{box-shadow:6px 6px 0 var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
@@ -139,6 +144,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <a href="#how">How it works</a>
 <a href="#commands">Commands</a>
 <a href="#recording">Recording</a>
+<a href="#run">Run it</a>
 <a class="add" href="https://github.com/itsraghul/clip-that">Get the code</a>
 </nav>
 <div class="top">
@@ -217,10 +223,26 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <p class="more">The clip in chat stays until someone deletes it. Anyone heard in it can, and so can whoever made it. No AI listens to your calls.</p>
 </div></section>
 
-<section class="band end"><div class="in">
-<h2>Run your own copy</h2>
-<p>Clip That is free and open source. You need your own Discord bot, which is free to create, and a computer or small server that stays on.</p>
-<a class="add" href="https://github.com/itsraghul/clip-that">Get the code on GitHub</a>
+<section class="band end" id="run"><div class="in">
+<h2>Run your own copy, free</h2>
+<p>Clip That is open source. Each copy serves one Discord server and uses a Discord bot you create yourself, which costs nothing.</p>
+<div class="ways">
+<div><h3>On your computer</h3><p>Good for trying it. The bot works while your computer is awake.</p>
+<pre>git clone https://github.com/itsraghul/clip-that
+cd clip-that
+npm ci
+cp .env.example .env</pre>
+<p>Add your bot token and server ID to <code>.env</code>, then start it:</p>
+<pre>npm run build
+npm start</pre></div>
+<div><h3>Always online</h3><p>One small server is enough. These have a free allowance:</p>
+<ul>
+<li><b>Fly.io:</b> $5 of usage a month once you add a card. The settings file is included. There's no spending cap.</li>
+<li><b>Oracle Always Free:</b> plenty of room, but harder to set up.</li>
+<li><b>Any server with Docker:</b> one command starts it.</li>
+</ul>
+<a class="add" href="https://github.com/itsraghul/clip-that#readme">Read the setup steps</a></div>
+</div>
 </div></section>
 </main>
 

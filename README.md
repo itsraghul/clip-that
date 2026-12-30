@@ -31,21 +31,31 @@ Only people who use `/optin` are recorded, and the bot says who that is when it 
 
 3. In Discord, turn on **Settings > Advanced > Developer Mode**, then right-click your server and choose **Copy Server ID**.
 
-## Run it
+## Run it on your computer
 
-Needs Node.js 22.12+ and `ffmpeg`.
+Free, and works while your computer is awake. Needs [Node.js](https://nodejs.org) 22.12+, Git and `ffmpeg` (macOS: `brew install ffmpeg`, Debian or Ubuntu: `sudo apt install ffmpeg`, Windows: `winget install ffmpeg`). Tested on macOS and Linux.
 
 ```bash
-npm install
-cp .env.example .env   # fill in DISCORD_TOKEN and GUILD_ID
-npm run dev
+git clone https://github.com/itsraghul/clip-that.git
+cd clip-that
+npm ci
+cp .env.example .env
 ```
+
+Open `.env`, fill in `DISCORD_TOKEN` and `GUILD_ID`, then start it:
+
+```bash
+npm run build
+npm start
+```
+
+When it prints `Ready as ...`, join a voice channel in Discord and type `/join`, `/optin`, then `/clip` after someone has talked.
 
 Slash commands are registered each time the bot starts. Before relying on it, have two people talk over each other for 10 minutes and check that 10 of 10 clips are clear and in sync: Discord doesn't document voice receive.
 
 No other keys are needed, and audio never leaves your computer except as the clip you post. To add a transcript under each clip, set a speech-to-text key in `.env`; clip audio is then sent to that provider. `npm run compare-stt data/clips/*/mix.wav` compares providers on your last 24 hours of clips.
 
-## Deploy
+## Keep it online
 
 The bot needs one always-on process that can make outgoing UDP connections, so serverless hosts such as Supabase Functions or Vercel don't work. It peaks around 120 MB of memory. Run only one copy at a time per token.
 
@@ -61,9 +71,18 @@ fly deploy --ha=false
 
 **Any server with Docker:** `docker compose up -d --build` runs the bot and restarts it after a crash or reboot.
 
+Free options, checked in December 2026. Limits change, so read the linked page first.
+
+| Host | Free allowance | Watch out for |
+| --- | --- | --- |
+| [Fly.io](https://docs.fly.io/about/free-plan.md) | $5 of usage a month, once you add a card | No spending cap. Over $5, the whole month is billed |
+| [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) | 2 Arm CPUs and 12 GB of memory | Harder to set up. Idle servers can be reclaimed |
+| [Google Cloud](https://docs.cloud.google.com/free/docs/free-cloud-features) | One `e2-micro` server in three US regions | A public IP address may cost about $3.65 a month |
+
 ## Development
 
 ```bash
+npm run dev         # restarts when the code changes
 npm test
 npm run typecheck
 npm run demo        # macOS: makes a sample of every voice for the landing page

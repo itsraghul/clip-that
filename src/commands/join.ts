@@ -10,6 +10,9 @@ import {
 import { UserError } from "../types.js";
 import type { Command } from "./index.js";
 
+/** So anyone in the call can set up a copy for their own server. */
+export const REPO_URL = "https://github.com/itsraghul/clip-that";
+
 export const join: Command = {
   data: new SlashCommandBuilder().setName("join").setDescription("Bring the bot into your voice channel"),
   async run(interaction, { voice, store, config }) {
@@ -48,6 +51,7 @@ export const join: Command = {
       components: [
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder().setCustomId("clip-it").setLabel("Clip it").setEmoji("🎬").setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setURL(REPO_URL).setLabel("Get this bot").setStyle(ButtonStyle.Link),
         ),
       ],
       allowedMentions: { parse: [] },
