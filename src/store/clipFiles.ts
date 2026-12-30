@@ -1,11 +1,11 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { readWav, wav } from "../clip/audio.js";
+import { wav } from "../clip/audio.js";
 import type { ClipData } from "../types.js";
 
 export const KEEP_MS = 24 * 60 * 60 * 1000;
 
-/** Saved audio and transcripts, one folder per clip, kept for 24 hours so Remix works. */
+/** Saved audio and transcripts, one folder per clip, kept for 24 hours so Change voice works. */
 export class ClipFiles {
   private readonly root: string;
 
@@ -18,22 +18,19 @@ export class ClipFiles {
     return join(this.root, id);
   }
 
-  async save(id: string, data: ClipData, mix: Int16Array, avatars: Map<string, Buffer>): Promise<void> {
+  async save(id: string, data: ClipData, mix: Int16Array): Promise<void> {
     const dir = this.dir(id);
     await mkdir(dir, { recursive: true });
     await Promise.all([
       writeFile(join(dir, "mix.wav"), wav(mix)),
       writeFile(join(dir, "clip.json"), JSON.stringify(data)),
-      ...[...avatars].map(([file, image]) => writeFile(join(dir, file), image)),
     ]);
   }
 
   /** Undefined once the 24 hours are up. */
-  async load(id: string): Promise<{ data: ClipData; mix: Int16Array } | undefined> {
+  async load(id: string): Promise<ClipData | undefined> {
     try {
-      const dir = this.dir(id);
-      const [json, audio] = await Promise.all([readFile(join(dir, "clip.json"), "utf8"), readFile(join(dir, "mix.wav"))]);
-      return { data: JSON.parse(json) as ClipData, mix: readWav(audio) };
+      return JSON.parse(await readFile(join(this.dir(id), "clip.json"), "utf8")) as ClipData;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
       throw error;
@@ -49,7 +46,7 @@ export class ClipFiles {
     let removed = 0;
     for (const id of ids) {
       const path = join(this.root, id);
-      // Judge by clip.json: a Remix writes into the folder, which would refresh the folder's own date.
+      // Judge by clip.json: changing the voice writes into the folder, which would refresh its date.
       const info = await stat(join(path, "clip.json")).catch(() => stat(path).catch(() => undefined));
       if (info && now - info.mtimeMs >= KEEP_MS) {
         await rm(path, { recursive: true, force: true });

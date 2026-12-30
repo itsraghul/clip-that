@@ -2,7 +2,7 @@
   "name": "clip-that",
   "version": "0.1.0",
   "private": true,
-  "description": "Discord bot that turns the last 30 seconds of voice chat into a captioned meme video",
+  "description": "Discord bot that clips the last 30 seconds of voice chat and can change how everyone sounds",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -19,17 +19,15 @@
   "dependencies": {
     "@discordjs/opus": "0.11.0",
     "@discordjs/voice": "0.19.2",
-    "@fontsource/anton": "6.0.1",
-    "@fontsource/inter": "6.0.1",
-    "@fontsource/lora": "6.0.1",
-    "@napi-rs/canvas": "1.2.1",
     "better-sqlite3": "13.2.0",
     "discord.js": "14.29.0",
+    "ws": "8.23.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "22.20.8",
+    "@types/ws": "8.18.2",
     "tsx": "4.23.18",
     "typescript": "7.1.2",
     "vitest": "5.1.2"

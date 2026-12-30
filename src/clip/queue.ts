@@ -1,7 +1,7 @@
 import { UserError } from "../types.js";
 
 /** Runs jobs one at a time, in order. */
-export class RenderQueue {
+export class JobQueue {
   private tail: Promise<unknown> = Promise.resolve();
   private waiting = 0;
 

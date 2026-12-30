@@ -10,7 +10,13 @@ import { VoiceCapture } from "./capture.js";
 
 const EMPTY_GRACE_MS = 30_000;
 
-type Session = { connection: VoiceConnection; capture: VoiceCapture; emptyTimer?: NodeJS.Timeout };
+type Session = {
+  connection: VoiceConnection;
+  capture: VoiceCapture;
+  /** People who have been told about recording since the bot joined. */
+  informed: Set<string>;
+  emptyTimer?: NodeJS.Timeout;
+};
 
 /** Tracks the bot's voice connection in each server. */
 export class VoiceManager {
@@ -31,7 +37,8 @@ export class VoiceManager {
       selfMute: true,
     });
     const capture = new VoiceCapture(connection.receiver, (userId) => this.isOptedIn(guildId, userId));
-    const session: Session = { connection, capture };
+    // The reply to /join tells everyone who is already here.
+    const session: Session = { connection, capture, informed: new Set(people(channel.guild, channel.id)) };
     this.sessions.set(guildId, session);
 
     connection.on("error", (error) => console.error("[voice] connection error:", error.message));
@@ -81,15 +88,22 @@ export class VoiceManager {
     const session = this.sessions.get(guild.id);
     if (!session) return;
     const channelId = session.connection.joinConfig.channelId;
-    const occupied = guild.voiceStates.cache.some(
-      (state) => state.channelId === channelId && state.id !== guild.client.user.id && !state.member?.user.bot,
-    );
-    if (occupied) {
+    if (channelId && people(guild, channelId).length > 0) {
       clearTimeout(session.emptyTimer);
       session.emptyTimer = undefined;
     } else {
       session.emptyTimer ??= setTimeout(() => this.end(guild.id, session), EMPTY_GRACE_MS);
     }
+  }
+
+  /** People in the bot's channel who haven't been told about recording yet. Each is returned once. */
+  takeUninformed(guild: Guild): string[] {
+    const session = this.sessions.get(guild.id);
+    const channelId = session?.connection.joinConfig.channelId;
+    if (!session || !channelId) return [];
+    const newcomers = people(guild, channelId).filter((userId) => !session.informed.has(userId));
+    for (const userId of newcomers) session.informed.add(userId);
+    return newcomers;
   }
 
   private end(guildId: string, session: Session): void {
@@ -98,4 +112,10 @@ export class VoiceManager {
     if (this.sessions.get(guildId) === session) this.sessions.delete(guildId);
     if (session.connection.state.status !== VoiceConnectionStatus.Destroyed) session.connection.destroy();
   }
+}
+
+function people(guild: Guild, channelId: string): string[] {
+  return guild.voiceStates.cache
+    .filter((s) => s.channelId === channelId && s.id !== guild.client.user.id && !s.member?.user.bot)
+    .map((s) => s.id);
 }

@@ -5,7 +5,7 @@ import type { Command } from "./index.js";
 const STT_NAMES = { deepgram: "Deepgram", groq: "Groq", openai: "OpenAI" };
 
 export const optin: Command = {
-  data: new SlashCommandBuilder().setName("optin").setDescription("Let the bot buffer your voice so you can be in clips"),
+  data: new SlashCommandBuilder().setName("optin").setDescription("Be included in clips"),
   async run(interaction, { store, voice, config }) {
     store.optIn(interaction.guildId, interaction.user.id);
     voice.capture(interaction.guildId)?.optedIn(interaction.user.id);
@@ -19,7 +19,7 @@ export function optInMessage({ stt }: Config): string {
     stt
       ? `When someone makes a clip, the audio goes to ${STT_NAMES[stt.provider]} to be transcribed. It isn't sent anywhere else.`
       : "When someone makes a clip, the audio is processed on the bot's own server and isn't sent to any other service.",
-    "Clip audio is saved for 24 hours so Remix works. Anyone heard in a clip can delete it.",
+    "Clip audio is saved for 24 hours so you can change its voice. Anyone heard in a clip can delete it.",
     "Use **/optout** at any time to stop and erase your buffer.",
   ].join("\n");
 }

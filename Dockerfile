@@ -9,16 +9,12 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:22-bookworm-slim
-# Noto covers names and captions in most scripts, plus emoji.
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-noto-color-emoji \
-  && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production DATA_DIR=/data
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-RUN mkdir /data && chown node:node /data
 VOLUME /data
-USER node
-CMD ["node", "dist/index.js"]
+# Some hosts mount the data volume as root, so take ownership first, then run the bot without root.
+CMD ["sh", "-c", "chown node:node /data && exec setpriv --reuid=node --regid=node --init-groups node dist/index.js"]

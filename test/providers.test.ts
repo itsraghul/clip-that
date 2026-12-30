@@ -47,8 +47,11 @@ describe("transcribers", () => {
 
 describe("loadConfig", () => {
   const base = { DISCORD_TOKEN: "t", GUILD_ID: "g" };
-  it.each(["audio", "video"])("needs only the Discord settings in %s mode, treating blanks as unset", (mode) => {
-    expect(loadConfig({ ...base, CLIP_MODE: mode, DEEPGRAM_API_KEY: "" })).toMatchObject({ mode, stt: undefined });
+  it("needs only the Discord settings, treating blanks as unset", () => {
+    expect(loadConfig({ ...base, DEEPGRAM_API_KEY: "", CLIPS_CHANNEL_ID: "" })).toMatchObject({
+      stt: undefined,
+      clipsChannelId: undefined,
+    });
   });
   it("uses the key for the chosen provider", () => {
     const env = { ...base, STT_PROVIDER: "groq", GROQ_API_KEY: "k", DEEPGRAM_API_KEY: "other" };

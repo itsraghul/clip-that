@@ -1,22 +1,20 @@
-export const STYLE_IDS = ["dramatic-zoom", "breaking-news", "nature-documentary"] as const;
-export type StyleId = (typeof STYLE_IDS)[number];
+import type { VoiceId } from "./clip/voices.js";
 
 export type ClipRequest = {
   guildId: string;
   channelId: string;
   requesterId: string;
   source: "command" | "button" | "soundboard" | "voice";
-  /** Set = exact length. Unset = last 30 seconds, then auto-pick. */
+  /** How far back to go. Unset = 30 seconds. */
   seconds?: number;
-  /** Unset = chosen at random. */
-  style?: StyleId;
+  /** Unset = normal voices. */
+  voice?: VoiceId;
   onlyUserId?: string;
 };
 
 export type Clip = {
   id: string;
-  title: string;
-  style: StyleId;
+  voice: VoiceId;
   speakerIds: string[];
   messageId: string;
 };
@@ -25,20 +23,10 @@ export type Clip = {
 export type Word = { text: string; start: number; end: number };
 export type SpokenWord = Word & { speakerId: string };
 
-export type ClipSpeaker = {
-  id: string;
-  name: string;
-  /** File name inside the clip folder, if the avatar could be downloaded. */
-  avatarFile?: string;
-  /** Loudness (RMS, 0..1) for each video frame. */
-  envelope: number[];
-};
-
-/** Everything a render needs, saved next to the audio so Remix can reuse it. */
+/** Saved next to the audio so Change voice can post the same clip again. */
 export type ClipData = {
-  title: string;
-  duration: number;
-  speakers: ClipSpeaker[];
+  speakers: { id: string; name: string }[];
+  /** Empty unless transcription is on. */
   words: SpokenWord[];
 };
 

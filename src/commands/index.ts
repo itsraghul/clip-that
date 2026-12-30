@@ -9,7 +9,7 @@ import type { Config } from "../config.js";
 import type { Store } from "../store/db.js";
 import { UserError } from "../types.js";
 import type { VoiceManager } from "../voice/connection.js";
-import { clip, clipButton, deleteButton, remixButton } from "./clip.js";
+import { clip, clipButton, deleteButton, voiceButton } from "./clip.js";
 import { join } from "./join.js";
 import { leave } from "./leave.js";
 import { optin } from "./optin.js";
@@ -23,11 +23,12 @@ export type Command = {
   run: (interaction: CommandInteraction, bot: Bot) => Promise<void>;
 };
 
-const commands: Command[] = [join, leave, optin, optout, clip];
-export const commandData = commands.map((c) => c.data.toJSON());
+const commands: Record<string, Command> = { join, leave, optin, optout, clip };
+
+export const commandData = Object.values(commands).map((c) => c.data.toJSON());
 
 export async function handleCommand(interaction: CommandInteraction, bot: Bot): Promise<void> {
-  const command = commands.find((c) => c.data.name === interaction.commandName);
+  const command = commands[interaction.commandName];
   if (command) await guard(interaction, () => command.run(interaction, bot));
 }
 
@@ -35,7 +36,7 @@ export async function handleButton(interaction: ButtonInteraction<"cached">, bot
   const [action, id] = interaction.customId.split(":");
   await guard(interaction, async () => {
     if (action === "clip-it") await clipButton(interaction, bot);
-    else if (action === "remix" && id) await remixButton(interaction, bot, id);
+    else if (action === "voice" && id) await voiceButton(interaction, bot, id);
     else if (action === "delete" && id) await deleteButton(interaction, bot, id);
   });
 }
@@ -52,7 +53,7 @@ async function guard(interaction: CommandInteraction | ButtonInteraction<"cached
       if (acknowledged && interaction.ephemeral !== null) {
         await interaction.editReply({ content }); // replaces "Clipping..."
       } else if (acknowledged) {
-        // Remix and Delete use deferUpdate, where editing the reply would overwrite the clip itself.
+        // Change voice and Delete use deferUpdate, where editing the reply would overwrite the clip itself.
         await interaction.followUp({ content, flags: MessageFlags.Ephemeral });
       } else {
         await interaction.reply({ content, flags: MessageFlags.Ephemeral });

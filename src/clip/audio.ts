@@ -3,7 +3,7 @@ import { PACKET_MS, type Burst } from "../voice/ringBuffer.js";
 
 export const SAMPLE_RATE = 48_000;
 export const FPS = 30;
-export const SAMPLES_PER_FRAME = SAMPLE_RATE / FPS;
+const SAMPLES_PER_FRAME = SAMPLE_RATE / FPS;
 const SAMPLES_PER_MS = SAMPLE_RATE / 1000;
 const SAMPLES_PER_PACKET = PACKET_MS * SAMPLES_PER_MS;
 
@@ -52,17 +52,17 @@ export function mix(tracks: Int16Array[]): Int16Array {
 }
 
 /** Linear up to 0.8, then curves gently towards 1. */
-export function softLimit(x: number): number {
+function softLimit(x: number): number {
   const a = Math.abs(x);
   if (a <= 0.8) return x;
   return Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2));
 }
 
-export function toInt16(x: number): number {
+function toInt16(x: number): number {
   return Math.round(Math.max(-1, Math.min(1, x)) * 32767);
 }
 
-/** RMS loudness for each video frame. */
+/** RMS loudness, 30 times a second. */
 export function envelope(pcm: Int16Array): number[] {
   const frames = Math.ceil(pcm.length / SAMPLES_PER_FRAME);
   return Array.from({ length: frames }, (_, f) => {
@@ -71,10 +71,6 @@ export function envelope(pcm: Int16Array): number[] {
     for (const s of chunk) sum += (s / 32768) ** 2;
     return Math.sqrt(sum / chunk.length);
   });
-}
-
-export function slice(pcm: Int16Array, start: number, end: number): Int16Array {
-  return pcm.slice(Math.round(start * SAMPLE_RATE), Math.round(end * SAMPLE_RATE));
 }
 
 export function wav(pcm: Int16Array, sampleRate = SAMPLE_RATE): Buffer {

@@ -12,7 +12,7 @@ import type { Command } from "./index.js";
 
 export const join: Command = {
   data: new SlashCommandBuilder().setName("join").setDescription("Bring the bot into your voice channel"),
-  async run(interaction, { voice, store }) {
+  async run(interaction, { voice, store, config }) {
     const channel = interaction.member.voice.channel;
     if (!channel) throw new UserError("Join a voice channel first, then use /join.");
     const permissions = channel.permissionsFor(interaction.client.user);
@@ -32,9 +32,17 @@ export const join: Command = {
     const names = buffered.map((m) => escapeMarkdown(m.displayName)).join(", ");
     await interaction.editReply({
       content: [
-        `🎙️ Joined ${channel}.`,
-        `**Being buffered:** ${names || "nobody yet"}. Only people who opted in are ever recorded.`,
-        "**/optin** to be in clips, **/optout** to stop and erase your buffer.",
+        ...(config.recordEveryone
+          ? [
+              `🔴 **Recording ${channel} for clips.** Everyone who talks here is included.`,
+              `**In the call now:** ${names || "nobody"}.`,
+              "Don't want to be recorded? Use **/optout** and your voice is erased straight away.",
+            ]
+          : [
+              `🎙️ Joined ${channel}.`,
+              `**Being buffered:** ${names || "nobody yet"}. Only people who opted in are ever recorded.`,
+              "**/optin** to be in clips, **/optout** to stop and erase your buffer.",
+            ]),
         "The last 60 seconds stay in memory only. Nothing is saved until someone makes a clip.",
       ].join("\n"),
       components: [

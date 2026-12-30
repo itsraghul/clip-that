@@ -1,13 +1,14 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClipService, type ClipDeps, type Post } from "../src/clip/createClip.js";
-import { RenderQueue } from "../src/clip/queue.js";
+import { JobQueue } from "../src/clip/queue.js";
 import { ClipFiles } from "../src/store/clipFiles.js";
 import { Store } from "../src/store/db.js";
 import type { ClipRequest } from "../src/types.js";
+import { VOICE_IDS, VOICES } from "../src/clip/voices.js";
 import type { VoiceCapture } from "../src/voice/capture.js";
 import { SpeakerBuffer } from "../src/voice/ringBuffer.js";
 import { tonePackets } from "./helpers.js";
@@ -43,10 +44,9 @@ describe("ClipService", () => {
           .filter((s) => s.bursts.length > 0),
     } as unknown as VoiceCapture;
     return new ClipService({
-      mode: "video",
       store,
       files,
-      queue: new RenderQueue(),
+      queue: new JobQueue(),
       transcriber: {
         // 7.5 seconds before the end, when both of them are talking
         transcribe: async (pcm) => {
@@ -59,14 +59,8 @@ describe("ClipService", () => {
       },
       capture: () => capture,
       isInBotChannel: (_guild, user) => user !== "outsider",
-      profile: async (_guild, id) => ({ name: id, avatar: Buffer.from("png") }),
-      render: async ({ dir: d, style }) => {
-        const file = join(d, `${style}.mp4`);
-        await writeFile(file, "video");
-        return file;
-      },
-      encodeAudio: async (_input, output) => writeFile(output, "mp3"),
-      maxUploadBytes: () => 1e7,
+      displayName: async (_guild, id) => id,
+      encode: async (_input, output) => writeFile(output, "mp3"),
       publishToChannel: () => publish,
       ...over,
     });
@@ -74,7 +68,7 @@ describe("ClipService", () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "clip-that-test-"));
-    store = new Store(dir);
+    store = new Store(dir, false);
     files = new ClipFiles(dir);
     buffers = new Map();
     posts = [];
@@ -90,16 +84,13 @@ describe("ClipService", () => {
     vi.restoreAllMocks();
   });
 
-  it("makes a clip, saves it and moves word times to the clip's own start", async () => {
+  it("posts the whole mix with a transcript, and keeps the original audio", async () => {
     const clip = await service().createClip(req);
-    expect(clip).toMatchObject({ title: "“Hello there”", speakerIds: ["alice", "bob"], messageId: "m1" });
+    expect(clip).toMatchObject({ voice: "normal", speakerIds: ["alice", "bob"], messageId: "m1" });
+    expect(posts[0]).toMatchObject({ voice: "normal", text: "alice: Hello there\nbob: Hello there" });
     expect(store.getClip(clip.id)).toMatchObject({ messageId: "m1", requesterId: "alice" });
-    const saved = await files.load(clip.id);
-    // They talk from 20 to 26 s, and the clip keeps 0.2 s before and 0.4 s after.
-    expect(saved!.data.duration).toBeCloseTo(6.6);
-    expect(saved!.mix.length / 48_000).toBeCloseTo(6.6);
-    expect(saved!.data.words[0]).toMatchObject({ text: "Hello", start: expect.closeTo(2.7), speakerId: "alice" });
-    expect(existsSync(posts[0]!.file)).toBe(false); // only audio and transcript are kept
+    expect(readdirSync(files.dir(clip.id)).sort()).toEqual(["clip.json", "mix.wav"]);
+    expect(statSync(join(files.dir(clip.id), "mix.wav")).size).toBe(44 + 30 * 48_000 * 2);
   });
 
   it("explains why a clip can't be made", async () => {
@@ -121,35 +112,26 @@ describe("ClipService", () => {
     s.freeze(req);
   });
 
-  it("honours seconds, style and user", async () => {
-    const clip = await service().createClip({ ...req, seconds: 15, style: "nature-documentary", onlyUserId: "bob" });
-    expect(clip).toMatchObject({ style: "nature-documentary", speakerIds: ["bob"], title: "“Hello there”" });
-    expect((await files.load(clip.id))!.data.duration).toBe(15);
+  it("honours seconds and user", async () => {
+    const clip = await service().createClip({ ...req, seconds: 15, onlyUserId: "bob" });
+    expect(clip.speakerIds).toEqual(["bob"]);
+    expect(statSync(join(files.dir(clip.id), "mix.wav")).size).toBe(44 + 15 * 48_000 * 2);
   });
 
   it("still posts when transcription fails", async () => {
     const transcriber = { transcribe: () => Promise.reject(new Error("down")) };
     await service({ transcriber }).createClip(req);
-    expect(posts[0]).toMatchObject({ title: expect.stringContaining("alice"), text: expect.stringMatching(/no captions/) });
+    expect(posts[0]!.text).toMatch(/no transcript/);
   });
 
-  it("makes videos without a transcriber, and doesn't call that a failure", async () => {
+  it("posts just the audio when transcription is off", async () => {
     await service({ transcriber: undefined }).createClip(req);
-    expect(posts[0]).toMatchObject({ kind: "video", title: expect.stringContaining("alice"), text: undefined });
+    expect(posts[0]!.text).toBeUndefined();
   });
 
-  it("posts the whole mix with a transcript in audio mode", async () => {
-    await service({ mode: "audio" }).createClip(req);
-    expect(posts[0]).toMatchObject({ kind: "audio", text: "alice: Hello there\nbob: Hello there" });
-    expect(posts[0]!.file).toMatch(/\.mp3$/);
-  });
-
-  it("throws the clip away if someone opts out while it renders", async () => {
+  it("throws the clip away if someone opts out while it is being made", async () => {
     const s = service({
-      render: async ({ dir: d }) => {
-        store.optOut("g", "bob");
-        return join(d, "x.mp4");
-      },
+      encode: async () => store.optOut("g", "bob"),
     });
     await expect(s.createClip(req)).rejects.toThrow(/opted out/);
     expect(posts).toEqual([]);
@@ -162,14 +144,20 @@ describe("ClipService", () => {
     expect(readdirSync(join(dir, "clips"))).toEqual([]);
   });
 
-  it("remixes into the next style without transcribing again", async () => {
+  it("changes the voice, then steps through all of them without transcribing again", async () => {
+    const encode = vi.fn(async (_input: string, output: string) => writeFile(output, "mp3"));
     const transcribe = vi.fn(async () => []);
-    const s = service({ transcriber: { transcribe } });
-    const { id } = await s.createClip({ ...req, style: "dramatic-zoom" });
+    const s = service({ encode, transcriber: { transcribe } });
+    const { id } = await s.createClip({ ...req, voice: "minion" });
+    expect(encode).toHaveBeenLastCalledWith(expect.stringMatching(/mix\.wav$/), expect.any(String), VOICES.minion.filter);
     transcribe.mockClear();
-    const styles: string[] = [];
-    for (let i = 0; i < 3; i++) await s.remix(id, async (p) => (styles.push(p.style), { channelId: "c", messageId: "m1" }));
-    expect(styles).toEqual(["breaking-news", "nature-documentary", "dramatic-zoom"]);
+    const heard: string[] = [];
+    for (let i = 0; i < VOICE_IDS.length; i++) {
+      await s.changeVoice(id, async (p) => (heard.push(p.voice), { channelId: "c", messageId: "m1" }));
+    }
+    expect(heard[0]).toBe("deep");
+    expect(heard.at(-1)).toBe("minion");
+    expect(new Set(heard).size).toBe(VOICE_IDS.length);
     expect(transcribe).not.toHaveBeenCalled();
   });
 
@@ -185,19 +173,14 @@ describe("ClipService", () => {
     expect(existsSync(files.dir(id))).toBe(false);
   });
 
-  it("doesn't bring back a clip deleted during a remix", async () => {
+  it("doesn't bring back a clip deleted while its voice was changing", async () => {
     let s: ClipService;
     let id = "";
-    let renders = 0;
-    s = service({
-      render: async ({ dir: d }) => {
-        if (++renders === 2) await s.delete(id, "alice", async () => {});
-        return join(d, "x.mp4");
-      },
-    });
+    let runs = 0;
+    s = service({ encode: async () => void (++runs === 2 && (await s.delete(id, "alice", async () => {}))) });
     id = (await s.createClip(req)).id;
     const replace = vi.fn(publish);
-    await expect(s.remix(id, replace)).rejects.toThrow(/deleted/);
+    await expect(s.changeVoice(id, replace)).rejects.toThrow(/deleted/);
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -209,19 +192,19 @@ describe("ClipService", () => {
     await utimes(join(files.dir(id), "clip.json"), old, old);
     expect(await files.removeExpired()).toBe(1);
     expect(store.getClip(id)).toBeDefined();
-    await expect(s.remix(id, publish)).rejects.toThrow(/24 hours/);
+    await expect(s.changeVoice(id, publish)).rejects.toThrow(/24 hours/);
   });
 
   it("remembers opt-ins after a restart", () => {
     store.optOut("g", "bob");
     store.close();
-    store = new Store(dir);
+    store = new Store(dir, false);
     expect([store.isOptedIn("g", "alice"), store.isOptedIn("g", "bob"), store.isOptedIn("other", "alice")]).toEqual([true, false, false]);
   });
 });
 
-it("renders one at a time and refuses when too many are waiting", async () => {
-  const queue = new RenderQueue(3);
+it("makes clips one at a time and refuses when too many are waiting", async () => {
+  const queue = new JobQueue(3);
   let running = 0;
   let most = 0;
   const job = async () => {

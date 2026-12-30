@@ -1,0 +1,19 @@
+# Runs the bot on Fly.io. If the name is taken, choose another one here and in `fly apps create`.
+app = "clip-that-bot"
+primary_region = "sin" # Singapore. Also available: nrt, fra, lhr, iad, sjc
+kill_signal = "SIGTERM"
+swap_size_mb = 512
+
+# No [http_service] on purpose: the bot only makes outgoing connections, so nothing is open to the internet.
+
+[mounts]
+source = "clip_that_data"
+destination = "/data"
+initial_size = "1gb"
+
+[[vm]]
+size = "shared-cpu-1x"
+memory = "256mb" # peaks around 120 MB with 8 people talking
+
+[[restart]]
+policy = "always"

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { align, envelope, mix, readWav, slice, wav } from "../src/clip/audio.js";
+import { align, envelope, mix, readWav, wav } from "../src/clip/audio.js";
 import { SpeakerBuffer } from "../src/voice/ringBuffer.js";
 import { soundSpan, tonePackets } from "./helpers.js";
+
+const slice = (pcm: Int16Array, start: number, end: number) => pcm.slice(start * 48_000, Math.round(end * 48_000));
 
 describe("align", () => {
   it("keeps two people in sync over 10 minutes of overlapping speech with jitter", () => {

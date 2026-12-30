@@ -10,29 +10,23 @@ import {
   type ButtonInteraction,
   type Client,
 } from "discord.js";
-import { extname } from "node:path";
 import type { Post, Publish } from "../clip/createClip.js";
-import { STYLE_IDS, type ClipRequest, type StyleId } from "../types.js";
+import { VOICE_IDS, VOICES, type VoiceId } from "../clip/voices.js";
+import type { ClipRequest } from "../types.js";
 import type { Bot, Command, CommandInteraction } from "./index.js";
-
-const STYLE_NAMES: Record<StyleId, string> = {
-  "dramatic-zoom": "Dramatic zoom",
-  "breaking-news": "Breaking news",
-  "nature-documentary": "Nature documentary",
-};
 
 export const clip: Command = {
   data: new SlashCommandBuilder()
     .setName("clip")
-    .setDescription("Turn the last 30 seconds of voice chat into a meme video")
+    .setDescription("Clip the last 30 seconds of voice chat")
     .addIntegerOption((o) =>
       o.setName("seconds").setDescription("Use exactly this many seconds").setMinValue(5).setMaxValue(60),
     )
     .addStringOption((o) =>
       o
         .setName("style")
-        .setDescription("Pick the style yourself")
-        .addChoices(...STYLE_IDS.map((id) => ({ name: STYLE_NAMES[id], value: id }))),
+        .setDescription("Change how everyone sounds")
+        .addChoices(...VOICE_IDS.map((id) => ({ name: VOICES[id].label, value: id }))),
     )
     .addUserOption((o) => o.setName("user").setDescription("Only this person's audio")),
   async run(interaction, bot) {
@@ -42,7 +36,7 @@ export const clip: Command = {
       requesterId: interaction.user.id,
       source: "command",
       seconds: interaction.options.getInteger("seconds") ?? undefined,
-      style: (interaction.options.getString("style") as StyleId | null) ?? undefined,
+      voice: (interaction.options.getString("style") as VoiceId | null) ?? undefined,
       onlyUserId: interaction.options.getUser("user")?.id,
     });
   },
@@ -74,9 +68,9 @@ async function makeClip(interaction: CommandInteraction | ButtonInteraction<"cac
   });
 }
 
-export async function remixButton(interaction: ButtonInteraction<"cached">, bot: Bot, id: string): Promise<void> {
+export async function voiceButton(interaction: ButtonInteraction<"cached">, bot: Bot, id: string): Promise<void> {
   await interaction.deferUpdate();
-  await bot.clips.remix(id, async (post) => {
+  await bot.clips.changeVoice(id, async (post) => {
     const message = await interaction.message.edit({ ...clipMessage(post), attachments: [] });
     return { channelId: message.channelId, messageId: message.id };
   });
@@ -102,31 +96,26 @@ export function publishToChannel(client: Client, channelId: string): Publish {
 }
 
 export function clipMessage(post: Post) {
-  const fileName = `${slug(post.title)}${extname(post.file)}`;
-  const heading = post.kind === "video" ? `**${escapeMarkdown(post.title)}**` : "🔊 **Audio clip**";
-  const text = post.text && escapeMarkdown(post.text);
-  const content = text ? `${heading}\n${text}` : heading;
-  const buttons = new ActionRowBuilder<ButtonBuilder>();
-  if (post.kind === "video") {
-    buttons.addComponents(
-      new ButtonBuilder()
-        .setCustomId(`remix:${post.clipId}`)
-        .setLabel("Remix")
-        .setEmoji("🎲")
-        .setStyle(ButtonStyle.Secondary),
-    );
-  }
-  buttons.addComponents(
-    new ButtonBuilder().setCustomId(`delete:${post.clipId}`).setLabel("Delete").setEmoji("🗑️").setStyle(ButtonStyle.Danger),
-  );
+  const { label } = VOICES[post.voice];
+  const heading = `🔊 **${post.voice === "normal" ? "Audio clip" : `${label} voice`}**`;
+  const content = post.text ? `${heading}\n${escapeMarkdown(post.text)}` : heading;
   return {
     content: content.length > 2_000 ? `${content.slice(0, 1_999)}…` : content,
-    files: [new AttachmentBuilder(post.file, { name: fileName })],
-    components: [buttons],
+    files: [new AttachmentBuilder(post.file, { name: `clip-${post.voice}.mp3` })],
+    components: [
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`voice:${post.clipId}`)
+          .setLabel("Change voice")
+          .setEmoji("🎭")
+          .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+          .setCustomId(`delete:${post.clipId}`)
+          .setLabel("Delete")
+          .setEmoji("🗑️")
+          .setStyle(ButtonStyle.Danger),
+      ),
+    ],
     allowedMentions: { parse: [] },
   };
-}
-
-function slug(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "clip";
 }
