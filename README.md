@@ -64,7 +64,7 @@ fly deploy --ha=false
 ```bash
 npm test
 npm run typecheck
-npm run demo        # macOS: makes a sample of every voice in ./demo/voices
+npm run demo        # macOS: makes a sample of every voice for the landing page
 ```
 
 ```

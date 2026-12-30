@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clip That</title>
+<meta name="claude:search" content="Landing page for Clip That, a Discord bot that posts the last 30 seconds of voice chat as a sound clip and can change how everyone sounds. Visitors play a sample conversation in eight voices, see what the bot posts, and read its commands and recording rules. Red sunburst with comic speech bubbles whose lettering changes with the voice. Also: product website, bot homepage, voice changer demo.">
+<meta name="description" content="A Discord bot that posts the last 30 seconds of voice chat as a clip, in everyone's real voices or as minions, robots and more.">
+<meta property="og:title" content="Clip That">
+<meta property="og:description" content="Type /clip and the last 30 seconds of voice chat are posted in the channel.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wdth,wght@50..150,300..900&family=Barlow:wght@400;500;700&display=swap">
+<style>
+/* One palette on purpose: it's the bot's icon, day or night. */
+:root{color-scheme:light;--red:#d40f10;--ray:#b10b0b;--yellow:#fc0;--ink:#1a0b0c;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--red);color:var(--ink);font:400 17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow Bold",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,52px)}
+p{margin:0;max-width:62ch}
+code{font:700 1em Barlow,"Helvetica Neue",Arial,sans-serif;white-space:nowrap}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.in{max-width:1200px;margin:0 auto}
+
+.hero{color:var(--white);padding-top:0;background:repeating-conic-gradient(from 0deg at 74% 52%,var(--red) 0 22.5deg,var(--ray) 22.5deg 45deg)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:18px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700}
+nav a:hover{text-decoration:underline}
+nav .logo{margin-right:auto;gap:10px;font:400 24px/1 Anton,Impact,sans-serif}
+.logo img{width:40px;height:40px;border-radius:10px;border:2px solid var(--white)}
+.add{background:var(--yellow);color:var(--ink);padding:0 20px;border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center;padding-top:clamp(12px,3vw,40px)}
+h1{font-size:clamp(52px,7.4vw,104px);line-height:1}
+.top p{font-size:clamp(18px,1.7vw,21px);margin-top:22px;max-width:40ch;text-wrap:pretty}
+.top p+p{font-size:16px;margin-top:16px}
+
+/* The clip. Lettering takes the shape of whichever voice is playing. */
+.talk{display:grid;gap:22px;align-content:center;min-height:440px;margin:0;padding:0;list-style:none}
+.talk li{position:relative;justify-self:start;max-width:92%;background:var(--white);color:var(--ink);padding:12px 24px 14px;border-radius:26px;box-shadow:7px 7px 0 var(--ink);transform-origin:20% 100%;transition:transform .16s}
+.talk li:nth-child(even){justify-self:end;transform-origin:80% 100%}
+.talk li::after{content:"";position:absolute;top:calc(100% - 1px);left:34px;width:30px;height:20px;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+.talk li:nth-child(even)::after{left:auto;right:34px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.talk b{display:block;font-size:15px;font-weight:700;line-height:1.3}
+.talk span{display:block;font-family:Anybody,Anton,Impact,sans-serif;font-size:clamp(21px,2.5vw,33px);line-height:1.12;font-weight:850;font-stretch:88%}
+.talk .on{background:var(--yellow);transform:scale(1.05)}
+[data-voice=high-pitch] .talk span{font-stretch:50%;font-weight:600;letter-spacing:.01em}
+[data-voice=minion] .talk span{font-stretch:62%;font-weight:900;font-size:clamp(17px,1.9vw,25px)}
+[data-voice=minion] .talk li{rotate:-3deg}
+[data-voice=minion] .talk li:nth-child(even){rotate:4deg}
+[data-voice=deep] .talk span{font-stretch:135%;font-weight:900}
+[data-voice=robot] .talk span{font-stretch:125%;font-weight:450;letter-spacing:.04em}
+[data-voice=robot] .talk li{border-radius:0}
+[data-voice=radio] .talk span{font-stretch:75%;font-weight:500}
+[data-voice=radio] .talk li{border-radius:4px 26px 4px 26px;rotate:-1deg}
+[data-voice=stadium] .talk span{font-weight:800;text-shadow:.12em .1em 0 #1a0b0c40,.26em .22em 0 #1a0b0c22}
+[data-voice=slow-mo] .talk span{font-stretch:140%;font-weight:300;letter-spacing:.07em}
+
+.deck{margin-top:34px;background:var(--ink);border-radius:20px;padding:16px;display:grid;gap:14px}
+.play{display:flex;align-items:center;gap:16px}
+#play{flex:none;width:64px;height:64px;border:0;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center}
+#play svg{width:28px;height:28px;fill:currentColor}
+#wave{flex:1;display:flex;align-items:center;gap:2px;height:52px}
+#wave i{flex:1;background:#ffffff59;border-radius:2px}
+#wave i.past{background:var(--yellow)}
+.voices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.voices button{min-height:46px;border:2px solid #ffffff4d;border-radius:12px;background:none;color:var(--white);font-size:16px;font-weight:700;line-height:1.15;padding:4px 6px}
+.voices button:hover{border-color:var(--white)}
+.voices [aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+
+.how{background:var(--yellow)}
+.how .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.how ol{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:22px}
+.how h3{font-size:25px}
+.how li p{margin-top:4px}
+.chat{background:#313338;color:#e3e5e8;border-radius:18px;box-shadow:10px 10px 0 var(--ink);padding:22px clamp(16px,2.4vw,28px);display:grid;gap:22px;font-size:16px}
+.chat>p{color:#b5bac1;font-weight:500}
+.msg{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 14px}
+.msg img{width:42px;height:42px;border-radius:50%}
+.msg div>*+*{margin-top:6px}
+.msg b{color:#fff}
+.msg button,.fake{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:8px;padding:0 16px;background:#5865f2;color:#fff;font-weight:500;margin:4px 8px 0 0}
+.msg .grey{background:#4e5058}.msg .grey:hover{background:#6d6f78}
+.msg .del{background:#c9353b}
+.file{display:flex;align-items:center;gap:12px;background:#2b2d31;border-radius:10px;padding:10px 14px;max-width:400px}
+.file span{flex:1;overflow-wrap:anywhere}
+.file em{font-style:normal;color:#b5bac1}
+
+.cmd{background:var(--white)}
+.cmd dl{margin:36px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px)}
+.cmd dl div{padding:20px 0;border-top:3px solid var(--ink)}
+.cmd dt{font:400 clamp(23px,2.3vw,29px)/1.2 Anton,Impact,sans-serif;letter-spacing:.01em}
+.cmd dd{margin:4px 0 0}
+
+.rules{background:var(--ink);color:var(--white)}
+.rules .lead{margin-top:16px;font-size:20px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}
+.facts h3{font-size:clamp(36px,4.6vw,58px);color:var(--yellow);margin-bottom:8px}
+.more{margin-top:40px}
+
+.end{color:var(--white);background:repeating-conic-gradient(from 0deg at 50% 100%,var(--red) 0 11.25deg,var(--ray) 11.25deg 22.5deg);text-align:center}
+.end p{margin:16px auto 28px;font-size:19px}
+.end .add{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;font-weight:700;font-size:19px;text-decoration:none;border:0}
+footer{background:var(--ink);color:var(--white);padding:22px max(5vw,18px);font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+[hidden]{display:none!important}
+
+@media(max-width:940px){
+  .top,.how .in{grid-template-columns:minmax(0,1fr)}
+  .hero{background-position:0 0;background-image:repeating-conic-gradient(from 0deg at 50% 60%,var(--red) 0 22.5deg,var(--ray) 22.5deg 45deg)}
+  .top p{max-width:56ch}
+  .talk{min-height:400px}
+}
+@media(max-width:600px){
+  nav a:not(.logo):not(.add){font-size:16px}
+  nav{gap:0 22px}
+  nav .logo{flex:1 0 100%}
+  .talk{min-height:380px;gap:20px}
+  .talk li{padding:10px 18px 12px;box-shadow:5px 5px 0 var(--ink)}
+  .voices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmd dl,.facts{grid-template-columns:minmax(0,1fr)}
+  .chat{box-shadow:6px 6px 0 var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-voice="normal">
+
+<header class="band hero"><div class="in">
+<nav>
+<a class="logo" href="#top" id="top"><img src="icon.png" alt="">Clip That</a>
+<a href="#how">How it works</a>
+<a href="#commands">Commands</a>
+<a href="#recording">Recording</a>
+<a class="add" data-invite hidden>Add to Discord</a>
+</nav>
+<div class="top">
+<div>
+<h1>He said what? Clip that.</h1>
+<p>Clip That is a Discord bot for voice chat. Type <code>/clip</code> and the last 30 seconds are posted in the channel, in everyone's real voices or a sillier one.</p>
+<p>Press play, then switch voices while it's talking.</p>
+</div>
+<div>
+<ul class="talk" id="talk">
+<li><b>Maya</b><span>Did you lock the front door?</span></li>
+<li><b>Dev</b><span>Yes.</span></li>
+<li><b>Maya</b><span>Then why is there a goat in the kitchen?</span></li>
+<li><b>Dev</b><span>He had a key.</span></li>
+</ul>
+<div class="deck">
+<div class="play">
+<button type="button" id="play" aria-label="Play the clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="glyph" d="M6 3l15 9-15 9z"/></svg></button>
+<div id="wave" aria-hidden="true"></div>
+</div>
+<div class="voices" id="voices" role="group" aria-label="Voice"></div>
+</div>
+</div>
+</div>
+</div></header>
+
+<main>
+<section class="band how" id="how"><div class="in">
+<div>
+<h2>Clip it after it happens</h2>
+<ol>
+<li><h3>Bring it into the call</h3><p>Join a voice channel and type <code>/join</code>. The bot says it's recording.</p></li>
+<li><h3>Talk like normal</h3><p>It keeps the last 60 seconds in memory and forgets anything older.</p></li>
+<li><h3>Someone says it</h3><p>Type <code>/clip</code> or press Clip it. The last 30 seconds land in chat as a sound file.</p></li>
+<li><h3>Make it worse</h3><p>Press Change voice to swap the clip for the next voice.</p></li>
+</ol>
+</div>
+<div class="chat" aria-label="Example of the bot's messages in Discord">
+<p>#general</p>
+<div class="msg"><img src="icon.png" alt=""><div>
+<b>Clip That</b>
+<p><b>Recording General for clips.</b> Everyone who talks here is included.</p>
+<p><b>In the call now:</b> Maya, Dev.</p>
+<p>Don't want to be recorded? Use <b>/optout</b> and your voice is erased straight away.</p>
+<span class="fake">Clip it</span>
+</div></div>
+<div class="msg"><img src="icon.png" alt=""><div>
+<b>Clip That</b>
+<p><b id="mockTitle">Audio clip</b></p>
+<div class="file"><span id="mockFile">clip-normal.mp3</span><em id="mockTime">0:06</em></div>
+<button type="button" class="grey" id="change">Change voice</button><span class="fake del">Delete</span>
+</div></div>
+</div>
+</div></section>
+
+<section class="band cmd" id="commands"><div class="in">
+<h2>Everything you can type</h2>
+<dl>
+<div><dt>/clip</dt><dd>Posts the last 30 seconds.</dd></div>
+<div><dt>/clip seconds:15</dt><dd>Posts exactly that much, from 5 to 60 seconds.</dd></div>
+<div><dt>/clip style:Minion</dt><dd>Changes how everyone sounds. Pick any of the voices above.</dd></div>
+<div><dt>/clip user:@Dev</dt><dd>Uses only one person's voice.</dd></div>
+<div><dt>/join and /leave</dt><dd>Brings the bot in or sends it out. It also leaves by itself once the channel has been empty for 30 seconds.</dd></div>
+<div><dt>/optout and /optin</dt><dd>Stops recording you, or starts again. Your choice is remembered for every call.</dd></div>
+</dl>
+</div></section>
+
+<section class="band rules" id="recording"><div class="in">
+<h2>It records everyone in the call, and it says so</h2>
+<p class="lead">The bot posts a notice when it joins and tags anyone who arrives later. Tell your friends before you add it: in many places, everyone on a call has to agree.</p>
+<div class="facts">
+<div><h3>60 seconds</h3><p>is all it holds while you talk. That stays in memory and is never saved unless someone makes a clip.</p></div>
+<div><h3>24 hours</h3><p>is how long a clip's original audio is kept, so you can change its voice. Then it's erased.</p></div>
+<div><h3>/optout</h3><p>erases your voice from memory at once and keeps you out of future clips.</p></div>
+</div>
+<p class="more">The clip in chat stays until someone deletes it. Anyone heard in it can, and so can whoever made it. No AI listens to your calls.</p>
+</div></section>
+
+<section class="band end"><div class="in">
+<h2 id="endTitle">In one friends' server for now</h2>
+<p id="endText">Clip That isn't open to other servers yet, so there's no invite link. You can still make the goat sound like a minion.</p>
+<a class="add" id="again" href="#top">Play it as a minion</a>
+<a class="add" data-invite hidden>Add to Discord</a>
+</div></section>
+</main>
+
+<footer><div class="in"><span>Clip That is not affiliated with Discord.</span><span>The sample uses computer voices, not real people.</span></div></footer>
+
+<script>
+{
+// When the bot is open to other servers, paste its invite link here. The "Add to Discord" buttons then appear.
+const INVITE='';
+
+const VOICES=[['normal','Normal',6.27],['high-pitch','High pitch',6.23],['minion','Minion',5.56],['deep','Deep',6.25],['robot','Robot',6.27],['radio','Walkie-talkie',6.27],['stadium','Stadium',6.7],['slow-mo','Slow motion',8.01]];
+// Printed by `npm run demo`: when each line is spoken in the normal voice, and how loud the clip is over time.
+const LENGTH=6.27;
+const LINES=[[.1,1.42],[1.72,2.32],[2.62,4.44],[5.14,5.97]];
+const LOUD=[0,84,80,90,89,27,57,59,86,43,85,53,23,0,0,29,62,31,15,27,10,0,0,50,95,99,87,79,43,89,61,75,76,100,74,43,68,57,94,35,0,0,0,0,0,0,68,56,60,37,25,13,9,1,0,0];
+
+const $=id=>document.getElementById(id),audio=new Audio();
+const bubbles=[...$('talk').children];
+let voice='normal',frame=0;
+const info=()=>VOICES.find(v=>v[0]===voice);
+// Stadium has an echo at the end but isn't slower, so its lines keep their normal times.
+const pace=()=>voice==='stadium'?1:info()[2]/LENGTH;
+
+$('wave').innerHTML=LOUD.map(l=>`<i style="height:${Math.max(8,l)}%"></i>`).join('');
+$('voices').innerHTML=VOICES.map(([id,name])=>`<button type="button" data-id="${id}" aria-pressed="${id==='normal'}">${name}</button>`).join('');
+const bars=[...$('wave').children];
+
+const draw=()=>{
+  const t=audio.currentTime/pace(),playing=!audio.paused&&!audio.ended;
+  bars.forEach((b,i)=>b.classList.toggle('past',(playing||t>0)&&!audio.ended&&i/bars.length<=t/LENGTH));
+  bubbles.forEach((b,i)=>b.classList.toggle('on',playing&&t>=LINES[i][0]&&t<LINES[i][1]+.1));
+  $('glyph').setAttribute('d',playing?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 3l15 9-15 9z');
+  $('play').setAttribute('aria-label',playing?'Pause the clip':'Play the clip');
+  cancelAnimationFrame(frame);
+  if(playing)frame=requestAnimationFrame(draw);
+};
+for(const e of['play','pause','ended','seeked'])audio.addEventListener(e,draw);
+const start=()=>audio.play().catch(draw);
+
+// Switching voice mid-sentence carries on from the same word.
+const choose=(id,play)=>{
+  const word=audio.ended?0:audio.currentTime/pace();
+  voice=id;
+  document.body.dataset.voice=id;
+  for(const b of $('voices').children)b.setAttribute('aria-pressed',b.dataset.id===id);
+  $('mockTitle').textContent=id==='normal'?'Audio clip':info()[1]+' voice';
+  $('mockFile').textContent=`clip-${id}.mp3`;
+  $('mockTime').textContent='0:0'+Math.round(info()[2]);
+  audio.src=`voices/${id}.mp3`;
+  if(word>0)audio.addEventListener('loadedmetadata',()=>{audio.currentTime=word*pace()},{once:true});
+  if(play)start();
+};
+audio.preload='none';
+audio.src='voices/normal.mp3';
+
+$('play').addEventListener('click',()=>audio.paused||audio.ended?start():audio.pause());
+$('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.id,true)});
+$('change').addEventListener('click',()=>choose(VOICES[(VOICES.indexOf(info())+1)%VOICES.length][0],true));
+$('again').addEventListener('click',()=>{audio.pause();audio.currentTime=0;choose('minion',true)});
+
+if(INVITE){
+  for(const a of document.querySelectorAll('[data-invite]')){a.href=INVITE;a.hidden=false}
+  $('again').hidden=true;
+  $('endTitle').textContent='Bring it to your next call';
+  $('endText').textContent='You need permission to manage the server you add it to.';
+}
+}
+</script>
+</body>
+</html>
