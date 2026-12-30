@@ -8,6 +8,13 @@
 <meta name="description" content="A Discord bot that posts the last 30 seconds of voice chat as a clip, in everyone's real voices or as a robot, on helium or in slow motion.">
 <meta property="og:title" content="Clip That">
 <meta property="og:description" content="Type /clip and the last 30 seconds of voice chat are posted in the channel.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clip-that.pages.dev/">
+<meta property="og:image" content="https://clip-that.pages.dev/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://clip-that.pages.dev/">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,7 +196,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <p>Joined General.</p>
 <p><b>Being buffered:</b> Maya, Dev. Only people who opted in are ever recorded.</p>
 <p><b>/optin</b> to be in clips, <b>/optout</b> to stop and erase your buffer.</p>
-<span class="fake">Clip it</span>
+<span class="fake">Clip it</span><span class="fake grey">Get this bot</span>
 </div></div>
 <div class="msg"><img src="icon.png" alt=""><div>
 <b>Clip That</b>
@@ -259,6 +266,18 @@ const LOUD=[0,84,80,90,89,27,57,59,86,43,85,53,23,0,0,29,62,31,15,27,10,0,0,50,9
 const $=id=>document.getElementById(id),audio=new Audio();
 const bubbles=[...$('talk').children];
 let voice='normal',frame=0;
+// Safari won't play audio from hosts that can't send it in pieces, so fetch whole files ahead of time.
+const ready={},source=id=>ready[id]||`voices/${id}.mp3`;
+addEventListener('load',async()=>{
+  for(const [id] of VOICES){
+    try{
+      const res=await fetch(`voices/${id}.mp3`);
+      if(!res.ok)continue;
+      ready[id]=URL.createObjectURL(await res.blob());
+      if(id===voice&&audio.paused&&!audio.currentTime)audio.src=ready[id];
+    }catch{}
+  }
+});
 const info=()=>VOICES.find(v=>v[0]===voice);
 // Stadium has an echo at the end but isn't slower, so its lines keep their normal times.
 const pace=()=>voice==='stadium'?1:info()[2]/LENGTH;
@@ -288,12 +307,12 @@ const choose=(id,play)=>{
   $('mockTitle').textContent=id==='normal'?'Audio clip':info()[1]+' voice';
   $('mockFile').textContent=`clip-${id}.mp3`;
   $('mockTime').textContent='0:0'+Math.round(info()[2]);
-  audio.src=`voices/${id}.mp3`;
+  audio.src=source(id);
   if(word>0)audio.addEventListener('loadedmetadata',()=>{audio.currentTime=word*pace()},{once:true});
   if(play)start();
 };
 audio.preload='none';
-audio.src='voices/normal.mp3';
+audio.src=source('normal');
 
 $('play').addEventListener('click',()=>audio.paused||audio.ended?start():audio.pause());
 $('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.id,true)});

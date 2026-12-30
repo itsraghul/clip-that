@@ -1,10 +1,23 @@
 # Clip That
 
+[![Clip That: type /clip and the last 30 seconds of voice chat are posted](site/share.png)](https://clip-that.pages.dev)
+
+**[Hear all eight voices](https://clip-that.pages.dev)**
+
 A Discord bot for voice chat. Run `/clip` or tap **Clip it**, and the last 30 seconds of voice chat are posted as a sound clip. Add a style and everyone sounds like they swallowed a balloon.
 
 You run your own copy, and each copy serves one Discord server. It uses no AI unless you turn on transcripts.
 
 Only people who use `/optin` are recorded, and the bot says who that is when it joins. Set `RECORD_EVERYONE=true` to include everyone who hasn't used `/optout`. In many places everyone on a call has to agree before it's recorded, so tell people first. Audio stays in memory until someone makes a clip.
+
+## How it works
+
+1. **Listen.** Discord sends each person's voice separately, in 20 ms packets. Silence sends nothing.
+2. **Remember.** The last 60 seconds per person stay in memory.
+3. **Copy.** `/clip` copies the last 30 seconds at once, before the bot replies.
+4. **Mix.** Voices are lined up by arrival time, so the pauses come back, then joined into one clean track.
+5. **Change.** ffmpeg applies the voice style and makes an MP3.
+6. **Post.** The MP3 appears in chat. The clean track is kept for 24 hours so the voice can be changed, then erased.
 
 ## Commands
 
@@ -17,6 +30,7 @@ Only people who use `/optin` are recorded, and the bot says who that is when it 
 | `/clip user:` | Uses one person's audio |
 | `/optout`, `/optin` | Stops or starts recording of your voice. `/optout` erases your buffer at once and is remembered |
 | **Clip it** | Same as plain `/clip` |
+| **Get this bot** | Opens this page, so anyone in the call can set up their own copy |
 | **Change voice** | Switches the clip to the next voice, for up to 24 hours |
 | **Delete** | Anyone heard in the clip, or whoever made it, can remove the message, audio and record |
 
@@ -57,7 +71,7 @@ No other keys are needed, and audio never leaves your computer except as the cli
 
 ## Keep it online
 
-The bot needs one always-on process that can make outgoing UDP connections, so serverless hosts such as Supabase Functions or Vercel don't work. It peaks around 120 MB of memory. Run only one copy at a time per token.
+The bot needs one always-on process that can make outgoing UDP connections, so website and serverless hosts such as Cloudflare Pages, Vercel or Supabase Functions can't run it. It peaks around 120 MB of memory. Run only one copy at a time per token.
 
 **Fly.io** (`fly.toml` is ready; change `app` if the name is taken):
 
@@ -89,6 +103,7 @@ npm run demo        # macOS: makes a sample of every voice for the landing page
 ```
 
 ```
+site/         landing page, plain HTML with no build step
 src/
   commands/   slash commands and buttons
   voice/      connection, capture, per-speaker ring buffer
@@ -97,6 +112,7 @@ src/
 ```
 
 - Every trigger goes through `ClipService.createClip()`. Commands call its two halves, `freeze()` and `finish()`, so the audio is copied before the bot replies.
+- Cloudflare Pages deploys `site/` on every push to `main` (no build command, output directory `site`).
 - To add a voice, add it to `src/clip/voices.ts` as an ffmpeg audio filter.
 - Package versions are pinned because a Discord change can break voice receive. Repeat the call test before upgrading `@discordjs/voice`.
 - The meme video version was removed; it is in Git history at commit `c357522`.
