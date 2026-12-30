@@ -54,6 +54,7 @@ export class Store {
       );
     `);
     this.migrate();
+    this.db.exec("UPDATE clips SET voice = 'helium' WHERE voice = 'minion'"); // renamed
     this.optIns = this.loadPeople("opt_ins");
     this.optOuts = this.loadPeople("opt_outs");
   }

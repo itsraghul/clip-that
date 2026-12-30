@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clip That</title>
-<meta name="claude:search" content="Landing page for Clip That, a Discord bot that posts the last 30 seconds of voice chat as a sound clip and can change how everyone sounds. Visitors play a sample conversation in eight voices, see what the bot posts, and read its commands and recording rules. Red sunburst with comic speech bubbles whose lettering changes with the voice. Also: product website, bot homepage, voice changer demo.">
-<meta name="description" content="A Discord bot that posts the last 30 seconds of voice chat as a clip, in everyone's real voices or as minions, robots and more.">
+<meta name="claude:search" content="Landing page for Clip That, a Discord bot that posts the last 30 seconds of voice chat as a sound clip and can change how everyone sounds. Visitors play a sample conversation in eight voices, see what the bot posts, read its commands and recording rules, and get the code on GitHub. Red sunburst with comic speech bubbles whose lettering changes with the voice. Also: product website, bot homepage, voice changer demo.">
+<meta name="description" content="A Discord bot that posts the last 30 seconds of voice chat as a clip, in everyone's real voices or as a robot, on helium or in slow motion.">
 <meta property="og:title" content="Clip That">
 <meta property="og:description" content="Type /clip and the last 30 seconds of voice chat are posted in the channel.">
 <link rel="icon" href="icon.png">
@@ -51,9 +51,9 @@ h1{font-size:clamp(52px,7.4vw,104px);line-height:1}
 .talk span{display:block;font-family:Anybody,Anton,Impact,sans-serif;font-size:clamp(21px,2.5vw,33px);line-height:1.12;font-weight:850;font-stretch:88%}
 .talk .on{background:var(--yellow);transform:scale(1.05)}
 [data-voice=high-pitch] .talk span{font-stretch:50%;font-weight:600;letter-spacing:.01em}
-[data-voice=minion] .talk span{font-stretch:62%;font-weight:900;font-size:clamp(17px,1.9vw,25px)}
-[data-voice=minion] .talk li{rotate:-3deg}
-[data-voice=minion] .talk li:nth-child(even){rotate:4deg}
+[data-voice=helium] .talk span{font-stretch:62%;font-weight:900;font-size:clamp(17px,1.9vw,25px)}
+[data-voice=helium] .talk li{rotate:-3deg}
+[data-voice=helium] .talk li:nth-child(even){rotate:4deg}
 [data-voice=deep] .talk span{font-stretch:135%;font-weight:900}
 [data-voice=robot] .talk span{font-stretch:125%;font-weight:450;letter-spacing:.04em}
 [data-voice=robot] .talk li{border-radius:0}
@@ -108,8 +108,8 @@ h1{font-size:clamp(52px,7.4vw,104px);line-height:1}
 .end p{margin:16px auto 28px;font-size:19px}
 .end .add{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;font-weight:700;font-size:19px;text-decoration:none;border:0}
 footer{background:var(--ink);color:var(--white);padding:22px max(5vw,18px);font-size:15px}
+footer a{font-weight:700}
 footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
-[hidden]{display:none!important}
 
 @media(max-width:940px){
   .top,.how .in{grid-template-columns:minmax(0,1fr)}
@@ -120,7 +120,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 @media(max-width:600px){
   nav a:not(.logo):not(.add){font-size:16px}
   nav{gap:0 22px}
-  nav .logo{flex:1 0 100%}
+  nav .logo{flex:1 0 50%}
+  nav a:not(.logo,.add){order:1}
   .talk{min-height:380px;gap:20px}
   .talk li{padding:10px 18px 12px;box-shadow:5px 5px 0 var(--ink)}
   .voices{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -138,7 +139,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <a href="#how">How it works</a>
 <a href="#commands">Commands</a>
 <a href="#recording">Recording</a>
-<a class="add" data-invite hidden>Add to Discord</a>
+<a class="add" href="https://github.com/itsraghul/clip-that">Get the code</a>
 </nav>
 <div class="top">
 <div>
@@ -169,7 +170,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <div>
 <h2>Clip it after it happens</h2>
 <ol>
-<li><h3>Bring it into the call</h3><p>Join a voice channel and type <code>/join</code>. The bot says it's recording.</p></li>
+<li><h3>Bring it into the call</h3><p>Join a voice channel and type <code>/join</code>. Anyone who wants to be in clips types <code>/optin</code> once.</p></li>
 <li><h3>Talk like normal</h3><p>It keeps the last 60 seconds in memory and forgets anything older.</p></li>
 <li><h3>Someone says it</h3><p>Type <code>/clip</code> or press Clip it. The last 30 seconds land in chat as a sound file.</p></li>
 <li><h3>Make it worse</h3><p>Press Change voice to swap the clip for the next voice.</p></li>
@@ -179,9 +180,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <p>#general</p>
 <div class="msg"><img src="icon.png" alt=""><div>
 <b>Clip That</b>
-<p><b>Recording General for clips.</b> Everyone who talks here is included.</p>
-<p><b>In the call now:</b> Maya, Dev.</p>
-<p>Don't want to be recorded? Use <b>/optout</b> and your voice is erased straight away.</p>
+<p>Joined General.</p>
+<p><b>Being buffered:</b> Maya, Dev. Only people who opted in are ever recorded.</p>
+<p><b>/optin</b> to be in clips, <b>/optout</b> to stop and erase your buffer.</p>
 <span class="fake">Clip it</span>
 </div></div>
 <div class="msg"><img src="icon.png" alt=""><div>
@@ -198,16 +199,16 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 <dl>
 <div><dt>/clip</dt><dd>Posts the last 30 seconds.</dd></div>
 <div><dt>/clip seconds:15</dt><dd>Posts exactly that much, from 5 to 60 seconds.</dd></div>
-<div><dt>/clip style:Minion</dt><dd>Changes how everyone sounds. Pick any of the voices above.</dd></div>
+<div><dt>/clip style:Helium</dt><dd>Changes how everyone sounds. Pick any of the voices above.</dd></div>
 <div><dt>/clip user:@Dev</dt><dd>Uses only one person's voice.</dd></div>
 <div><dt>/join and /leave</dt><dd>Brings the bot in or sends it out. It also leaves by itself once the channel has been empty for 30 seconds.</dd></div>
-<div><dt>/optout and /optin</dt><dd>Stops recording you, or starts again. Your choice is remembered for every call.</dd></div>
+<div><dt>/optin and /optout</dt><dd>Starts recording you, or stops. Your choice is remembered for every call.</dd></div>
 </dl>
 </div></section>
 
 <section class="band rules" id="recording"><div class="in">
-<h2>It records everyone in the call, and it says so</h2>
-<p class="lead">The bot posts a notice when it joins and tags anyone who arrives later. Tell your friends before you add it: in many places, everyone on a call has to agree.</p>
+<h2>It always says who is being recorded</h2>
+<p class="lead">By default, only people who type <code>/optin</code> are recorded. Whoever runs the bot can include everyone instead, and then it also tags anyone who joins late. In many places everyone on a call has to agree, so tell your friends first.</p>
 <div class="facts">
 <div><h3>60 seconds</h3><p>is all it holds while you talk. That stays in memory and is never saved unless someone makes a clip.</p></div>
 <div><h3>24 hours</h3><p>is how long a clip's original audio is kept, so you can change its voice. Then it's erased.</p></div>
@@ -217,21 +218,17 @@ footer .in{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-betwee
 </div></section>
 
 <section class="band end"><div class="in">
-<h2 id="endTitle">In one friends' server for now</h2>
-<p id="endText">Clip That isn't open to other servers yet, so there's no invite link. You can still make the goat sound like a minion.</p>
-<a class="add" id="again" href="#top">Play it as a minion</a>
-<a class="add" data-invite hidden>Add to Discord</a>
+<h2>Run your own copy</h2>
+<p>Clip That is free and open source. You need your own Discord bot, which is free to create, and a computer or small server that stays on.</p>
+<a class="add" href="https://github.com/itsraghul/clip-that">Get the code on GitHub</a>
 </div></section>
 </main>
 
-<footer><div class="in"><span>Clip That is not affiliated with Discord.</span><span>The sample uses computer voices, not real people.</span></div></footer>
+<footer><div class="in"><span>Made by <a href="https://itsraghul.in" target="_blank" rel="noopener">Raghul</a></span><span>The sample uses computer voices, not real people.</span><span>Not affiliated with Discord.</span></div></footer>
 
 <script>
 {
-// When the bot is open to other servers, paste its invite link here. The "Add to Discord" buttons then appear.
-const INVITE='';
-
-const VOICES=[['normal','Normal',6.27],['high-pitch','High pitch',6.23],['minion','Minion',5.56],['deep','Deep',6.25],['robot','Robot',6.27],['radio','Walkie-talkie',6.27],['stadium','Stadium',6.7],['slow-mo','Slow motion',8.01]];
+const VOICES=[['normal','Normal',6.27],['high-pitch','High pitch',6.23],['helium','Helium',5.56],['deep','Deep',6.25],['robot','Robot',6.27],['radio','Walkie-talkie',6.27],['stadium','Stadium',6.7],['slow-mo','Slow motion',8.01]];
 // Printed by `npm run demo`: when each line is spoken in the normal voice, and how loud the clip is over time.
 const LENGTH=6.27;
 const LINES=[[.1,1.42],[1.72,2.32],[2.62,4.44],[5.14,5.97]];
@@ -279,14 +276,7 @@ audio.src='voices/normal.mp3';
 $('play').addEventListener('click',()=>audio.paused||audio.ended?start():audio.pause());
 $('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.id,true)});
 $('change').addEventListener('click',()=>choose(VOICES[(VOICES.indexOf(info())+1)%VOICES.length][0],true));
-$('again').addEventListener('click',()=>{audio.pause();audio.currentTime=0;choose('minion',true)});
 
-if(INVITE){
-  for(const a of document.querySelectorAll('[data-invite]')){a.href=INVITE;a.hidden=false}
-  $('again').hidden=true;
-  $('endTitle').textContent='Bring it to your next call';
-  $('endText').textContent='You need permission to manage the server you add it to.';
-}
 }
 </script>
 </body>

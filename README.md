@@ -1,8 +1,10 @@
 # Clip That
 
-A private Discord bot for one friends' server. Run `/clip` or tap **Clip it**, and the last 30 seconds of voice chat are posted as a sound clip. Add a style and everyone sounds like a minion.
+A Discord bot for voice chat. Run `/clip` or tap **Clip it**, and the last 30 seconds of voice chat are posted as a sound clip. Add a style and everyone sounds like they swallowed a balloon.
 
-Everyone in the call is recorded unless they use `/optout`, and the bot says so when it joins. Set `RECORD_EVERYONE=false` to record only people who use `/optin`. Audio stays in memory until someone makes a clip.
+You run your own copy, and each copy serves one Discord server. It uses no AI unless you turn on transcripts.
+
+Only people who use `/optin` are recorded, and the bot says who that is when it joins. Set `RECORD_EVERYONE=true` to include everyone who hasn't used `/optout`. In many places everyone on a call has to agree before it's recorded, so tell people first. Audio stays in memory until someone makes a clip.
 
 ## Commands
 
@@ -11,9 +13,9 @@ Everyone in the call is recorded unless they use `/optout`, and the bot says so 
 | `/join`, `/leave` | Bot enters or leaves your voice channel. It also leaves 30 seconds after everyone has gone |
 | `/clip` | Posts the last 30 seconds |
 | `/clip seconds:15` | Uses exactly the last 15 seconds (5-60) |
-| `/clip style:` | Changes the voices: High pitch, Minion, Deep, Robot, Walkie-talkie, Stadium or Slow motion |
+| `/clip style:` | Changes the voices: High pitch, Helium, Deep, Robot, Walkie-talkie, Stadium or Slow motion |
 | `/clip user:` | Uses one person's audio |
-| `/optout`, `/optin` | Stops or restarts recording of your voice. `/optout` erases your buffer at once and is remembered |
+| `/optout`, `/optin` | Stops or starts recording of your voice. `/optout` erases your buffer at once and is remembered |
 | **Clip it** | Same as plain `/clip` |
 | **Change voice** | Switches the clip to the next voice, for up to 24 hours |
 | **Delete** | Anyone heard in the clip, or whoever made it, can remove the message, audio and record |
@@ -79,3 +81,8 @@ src/
 - To add a voice, add it to `src/clip/voices.ts` as an ffmpeg audio filter.
 - Package versions are pinned because a Discord change can break voice receive. Repeat the call test before upgrading `@discordjs/voice`.
 - The meme video version was removed; it is in Git history at commit `c357522`.
+- `npm audit` reports problems in `tar`. It's used only while installing, by `@discordjs/opus` to unpack its own prebuilt file, and has no fixed release yet. The running bot never uses it.
+
+## Licence
+
+[MIT](LICENSE). Made by [Raghul](https://itsraghul.in). Not affiliated with Discord.

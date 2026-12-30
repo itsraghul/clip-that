@@ -9,7 +9,7 @@ import { Store } from "../src/store/db.js";
 
 const base = { DISCORD_TOKEN: "t", GUILD_ID: "g" };
 
-describe("recording everyone by default", () => {
+describe("choosing who is recorded", () => {
   let dir: string;
   let store: Store | undefined;
   const open = (everyone: boolean) => {
@@ -40,10 +40,10 @@ describe("recording everyone by default", () => {
     expect(open(false).isOptedIn("g", "bob")).toBe(false);
   });
 
-  it("is on unless RECORD_EVERYONE=false", () => {
-    expect(loadConfig(base).recordEveryone).toBe(true);
-    expect(loadConfig({ ...base, RECORD_EVERYONE: "" }).recordEveryone).toBe(true);
-    expect(loadConfig({ ...base, RECORD_EVERYONE: "false" }).recordEveryone).toBe(false);
+  it("records only people who opt in unless RECORD_EVERYONE=true", () => {
+    expect(loadConfig(base).recordEveryone).toBe(false);
+    expect(loadConfig({ ...base, RECORD_EVERYONE: "" }).recordEveryone).toBe(false);
+    expect(loadConfig({ ...base, RECORD_EVERYONE: "true" }).recordEveryone).toBe(true);
     expect(() => loadConfig({ ...base, RECORD_EVERYONE: "maybe" })).toThrow(/RECORD_EVERYONE/);
   });
 });
@@ -61,7 +61,7 @@ it("upgrades a database from when clips could be videos", () => {
   for (let open = 0; open < 2; open++) {
     const store = new Store(dir, true);
     expect(store.getClip("1")).toMatchObject({ voice: "normal", speakerIds: ["u"] });
-    expect(store.getClip("2")!.voice).toBe("minion");
+    expect(store.getClip("2")!.voice).toBe("helium");
     store.close();
   }
   rmSync(dir, { recursive: true, force: true });
@@ -71,6 +71,6 @@ it("offers every voice as a style", () => {
   const clip = commandData.find((c) => c.name === "clip")!;
   const style = clip.options!.find((o) => o.name === "style") as { choices: { name: string }[] };
   expect(style.choices.map((c) => c.name)).toEqual([
-    "Normal", "High pitch", "Minion", "Deep", "Robot", "Walkie-talkie", "Stadium", "Slow motion",
+    "Normal", "High pitch", "Helium", "Deep", "Robot", "Walkie-talkie", "Stadium", "Slow motion",
   ]);
 });

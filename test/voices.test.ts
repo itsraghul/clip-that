@@ -26,7 +26,7 @@ async function measure(filter?: string) {
 it.concurrent.each([
   ["normal", 300, 4],
   ["high-pitch", 420, 4],
-  ["minion", 510, 4 / 1.12],
+  ["helium", 510, 4 / 1.12],
   ["deep", 216, 4],
   ["slow-mo", 234, 4 / 0.78],
 ] as const)("%s shifts a 300 Hz tone to about %i Hz", async (voice, hz, seconds) => {

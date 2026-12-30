@@ -1,6 +1,6 @@
 import { SAMPLE_RATE } from "./audio.js";
 
-export const VOICE_IDS = ["normal", "high-pitch", "minion", "deep", "robot", "radio", "stadium", "slow-mo"] as const;
+export const VOICE_IDS = ["normal", "high-pitch", "helium", "deep", "robot", "radio", "stadium", "slow-mo"] as const;
 export type VoiceId = (typeof VOICE_IDS)[number];
 
 /** Raise or lower the pitch. `speed` is how fast the result plays; 1 keeps the original length. */
@@ -11,7 +11,7 @@ const pitch = (factor: number, speed = 1) =>
 export const VOICES: Record<VoiceId, { label: string; filter?: string }> = {
   normal: { label: "Normal" },
   "high-pitch": { label: "High pitch", filter: pitch(1.4) },
-  minion: { label: "Minion", filter: pitch(1.7, 1.12) },
+  helium: { label: "Helium", filter: pitch(1.7, 1.12) },
   deep: { label: "Deep", filter: pitch(0.72) },
   robot: {
     label: "Robot",

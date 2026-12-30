@@ -148,15 +148,15 @@ describe("ClipService", () => {
     const encode = vi.fn(async (_input: string, output: string) => writeFile(output, "mp3"));
     const transcribe = vi.fn(async () => []);
     const s = service({ encode, transcriber: { transcribe } });
-    const { id } = await s.createClip({ ...req, voice: "minion" });
-    expect(encode).toHaveBeenLastCalledWith(expect.stringMatching(/mix\.wav$/), expect.any(String), VOICES.minion.filter);
+    const { id } = await s.createClip({ ...req, voice: "helium" });
+    expect(encode).toHaveBeenLastCalledWith(expect.stringMatching(/mix\.wav$/), expect.any(String), VOICES.helium.filter);
     transcribe.mockClear();
     const heard: string[] = [];
     for (let i = 0; i < VOICE_IDS.length; i++) {
       await s.changeVoice(id, async (p) => (heard.push(p.voice), { channelId: "c", messageId: "m1" }));
     }
     expect(heard[0]).toBe("deep");
-    expect(heard.at(-1)).toBe("minion");
+    expect(heard.at(-1)).toBe("helium");
     expect(new Set(heard).size).toBe(VOICE_IDS.length);
     expect(transcribe).not.toHaveBeenCalled();
   });

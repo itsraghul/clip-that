@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "description": "Discord bot that clips the last 30 seconds of voice chat and can change how everyone sounds",
+  "license": "MIT",
+  "repository": "github:itsraghul/clip-that",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

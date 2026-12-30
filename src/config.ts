@@ -7,7 +7,7 @@ const Env = z.object({
   DISCORD_TOKEN: required,
   GUILD_ID: required,
   CLIPS_CHANNEL_ID: optional,
-  RECORD_EVERYONE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"]).default("true")),
+  RECORD_EVERYONE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"]).default("false")),
   STT_PROVIDER: z.enum(["deepgram", "groq", "openai"]).default("deepgram"),
   DEEPGRAM_API_KEY: optional,
   GROQ_API_KEY: optional,
